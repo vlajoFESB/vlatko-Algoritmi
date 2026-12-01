@@ -1,0 +1,103 @@
+#define _CRT_SECURE_NO_WARNINGS
+#include <stdio.h>
+#include <stdlib.h>
+#include <time.h>
+
+typedef struct _cvor* Pozicija;
+typedef struct _cvor {
+    int el;
+    Pozicija next;
+} Cvor;
+
+int Push(Pozicija head);
+int Pop(Pozicija head);
+int Ispis(Pozicija prvi);
+void OslobodiMemoriju(Pozicija head);
+
+int main() {
+    Cvor head;
+    head.next = NULL;
+    int izbor = 0;
+
+    srand((unsigned int)time(NULL));
+
+    while (izbor != 4) {
+        printf("\n1 - Push\n2 - Pop\n3 - Ispis\n4 - Izlaz\nIzbor: ");
+        if (scanf("%d", &izbor) != 1) {
+            while (getchar() != '\n');
+            continue;
+        }
+
+        switch (izbor) {
+        case 1:
+            Push(&head);
+            break;
+        case 2:
+            Pop(&head);
+            break;
+        case 3:
+            Ispis(head.next);
+            break;
+        case 4:
+            OslobodiMemoriju(&head);
+            break;
+        default:
+            printf("Krivi unos!\n");
+        }
+    }
+
+    return 0;
+}
+
+int Push(Pozicija head) {
+    Pozicija novi = (Pozicija)malloc(sizeof(Cvor));
+    if (!novi) {
+        printf("Greska pri alokaciji memorije!\n");
+        return -1;
+    }
+
+    novi->el = rand() % 91 + 10;
+    novi->next = head->next;
+    head->next = novi;
+
+    printf("Na stog je dodan broj: %d\n", novi->el);
+    return 0;
+}
+
+int Pop(Pozicija head) {
+    Pozicija temp = head->next;
+    if (!temp) {
+        printf("Stog je prazan!\n");
+        return -1;
+    }
+
+    printf("Sa stoga je skinut broj: %d\n", temp->el);
+    head->next = temp->next;
+    free(temp);
+    return 0;
+}
+
+int Ispis(Pozicija prvi) {
+    if (!prvi) {
+        printf("Stog je prazan!\n");
+        return 0;
+    }
+
+    printf("Stog: ");
+    while (prvi != NULL) {
+        printf("%d ", prvi->el);
+        prvi = prvi->next;
+    }
+    printf("\n");
+
+    return 0;
+}
+
+void OslobodiMemoriju(Pozicija head) {
+    Pozicija temp = NULL;
+    while (head->next != NULL) {
+        temp = head->next;
+        head->next = temp->next;
+        free(temp);
+    }
+}
